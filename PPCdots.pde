@@ -21,13 +21,27 @@ void loadWords() {
   if (lines == null || lines.length == 0) {
     lines = new String[] { "Add words to input.txt" };
   }
-  dots = new WordDotManager(lines);
+  wordDots = new WordDotManager(lines);
+}
+
+void loadLetters(){
+  String[] lines = loadStrings(INPUT_FILE);
+  if (lines == null || lines.length == 0) {
+    lines = new String[] { "Add words to input.txt" };
+  }
+  letterDots = new LetterDotManager(lines);
 }
 
 void draw() {
   background(0);
-  dots.update();
-  dots.render();
+  if (wordMode == true) {
+    dots.update();
+    dots.render();
+  }
+  else {
+    letterDots.update();
+    letterDots.render();
+  }
 }
 
 void keyPressed() {

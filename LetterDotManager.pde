@@ -12,6 +12,7 @@ class LetterDotManager {
     }
   }
 
+  
   void update() {
     for (LetterDot d : dots) d.update();
   }
