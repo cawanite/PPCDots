@@ -1,4 +1,5 @@
 int MAX_DOTS = 30;
+int MAX_CONFETTI = 30;
 
 //  this class is tha manager of the objects of class Dot
 class DotManager {

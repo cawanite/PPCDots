@@ -1,21 +1,36 @@
 // the pink Dot example from module 1 for Algorithms topic 1
 // Angelika Mader - April 2020
 
-// Dots are created by mouse click
+// Words from input.txt bounce around and collide.
+// Edit input.txt, then press R to reload it.
 
-DotManager dots; 
+final String INPUT_FILE = "input.txt";   // text file beside this sketch
+final float  TEXT_SIZE  = 20;
 
-void setup(){
-  size(500,500);
-  dots = new DotManager();
+WordDotManager dots;
+
+void setup() {
+  size(500, 500);
+  textSize(TEXT_SIZE);
+  loadWords();
 }
 
-void draw(){
+void loadWords() {
+  String[] lines = loadStrings(INPUT_FILE);
+  if (lines == null || lines.length == 0) {
+    lines = new String[] { "Add words to input.txt" };
+  }
+  dots = new WordDotManager(lines);
+}
+
+void draw() {
   background(0);
   dots.update();
-  dots.render(); 
+  dots.render();
 }
 
-void mousePressed(){        
-  dots.mousePressedEvent();
+void keyPressed() {
+  if (key == 'r' || key == 'R') {
+    loadWords();
+  }
 }

@@ -1,0 +1,197 @@
+[1mdiff --git a/DotManager.pde b/DotManager.pde[m
+[1mindex 3413679..b7028f7 100644[m
+[1m--- a/DotManager.pde[m
+[1m+++ b/DotManager.pde[m
+[36m@@ -1,4 +1,5 @@[m
+ int MAX_DOTS = 30;[m
+[32m+[m[32mint MAX_CONFETTI = 30;[m
+ [m
+ //  this class is tha manager of the objects of class Dot[m
+ class DotManager {[m
+[1mdiff --git a/LetterDot.pde b/LetterDot.pde[m
+[1mnew file mode 100644[m
+[1mindex 0000000..8be5214[m
+[1m--- /dev/null[m
+[1m+++ b/LetterDot.pde[m
+[36m@@ -0,0 +1,43 @@[m
+[32m+[m[32m// One single character that moves and bounces inside the canvas.[m
+[32m+[m[32mclass LetterDot {[m
+[32m+[m[32m  char  letter;[m
+[32m+[m[32m  color col;[m
+[32m+[m[32m  float xPos, yPos;          // top-left corner of the letter[m
+[32m+[m[32m  float xSpeed, ySpeed;[m
+[32m+[m[32m  float w, h;                // size of the letter, used for the bounds[m
+[32m+[m
+[32m+[m[32m  LetterDot(char letter) {[m
+[32m+[m[32m    this.letter = letter;[m
+[32m+[m[32m    col = color(int(random(180, 255)), int(random(0, 150)), int(random(100, 200)));[m
+[32m+[m
+[32m+[m[32m    // measure the letter with the current text size[m
+[32m+[m[32m    textSize(TEXT_SIZE);[m
+[32m+[m[32m    w = textWidth(letter);[m
+[32m+[m[32m    h = textAscent() + textDescent();[m
+[32m+[m
+[32m+[m[32m    // random start position fully inside the canvas[m
+[32m+[m[32m    xPos = random(0, max(0, width  - w));[m
+[32m+[m[32m    yPos = random(0, max(0, height - h));[m
+[32m+[m
+[32m+[m[32m    // random speed that is never close to zero[m
+[32m+[m[32m    xSpeed = random(1, 3) * (random(1) < 0.5 ? -1 : 1);[m
+[32m+[m[32m    ySpeed = random(1, 3) * (random(1) < 0.5 ? -1 : 1);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  void render() {[m
+[32m+[m[32m    fill(col);[m
+[32m+[m[32m    text(letter, xPos, yPos);            // alignment gets set[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  void update() {[m
+[32m+[m[32m    xPos += xSpeed;[m
+[32m+[m[32m    yPos += ySpeed;[m
+[32m+[m
+[32m+[m[32m    // bounce: clamp back inside the canvas and flip the speed.[m
+[32m+[m[32m    // Clamping prevents the letter from getting stuck in a wall.[m
+[32m+[m[32m    if (xPos < 0)              { xPos = 0;              xSpeed = -xSpeed; }[m
+[32m+[m[32m    if (xPos > width  - w)     { xPos = width  - w;     xSpeed = -xSpeed; }[m
+[32m+[m[32m    if (yPos < 0)              { yPos = 0;              ySpeed = -ySpeed; }[m
+[32m+[m[32m    if (yPos > height - h)     { yPos = height - h;     ySpeed = -ySpeed; }[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[1mdiff --git a/LetterDotManager.pde b/LetterDotManager.pde[m
+[1mnew file mode 100644[m
+[1mindex 0000000..19583e6[m
+[1m--- /dev/null[m
+[1m+++ b/LetterDotManager.pde[m
+[36m@@ -0,0 +1,24 @@[m
+[32m+[m[32m// Creates one LetterDot per visible character of the text and runs them.[m
+[32m+[m[32mclass LetterDotManager {[m
+[32m+[m[32m  ArrayList<LetterDot> dots = new ArrayList<LetterDot>();[m
+[32m+[m
+[32m+[m[32m  LetterDotManager(String[] lines) {[m
+[32m+[m[32m    String text = join(lines, " ");      // all lines become one string[m
+[32m+[m[32m    for (int i = 0; i < text.length(); i++) {[m
+[32m+[m[32m      char c = text.charAt(i);[m
+[32m+[m[32m      if (c != ' ' && c != '\t') {       // skip whitespace, it has no visible shape[m
+[32m+[m[32m        dots.add(new LetterDot(c));[m
+[32m+[m[32m      }[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  void update() {[m
+[32m+[m[32m    for (LetterDot d : dots) d.update();[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  void render() {[m
+[32m+[m[32m    textSize(TEXT_SIZE);[m
+[32m+[m[32m    textAlign(LEFT, TOP);                // x/y = top-left, matches the bounds maths[m
+[32m+[m[32m    for (LetterDot d : dots) d.render();[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[1mdiff --git a/PPCdots.pde b/PPCdots.pde[m
+[1mindex 078143c..191db75 100644[m
+[1m--- a/PPCdots.pde[m
+[1m+++ b/PPCdots.pde[m
+[36m@@ -1,21 +1,36 @@[m
+ // the pink Dot example from module 1 for Algorithms topic 1[m
+ // Angelika Mader - April 2020[m
+ [m
+[31m-// Dots are created by mouse click[m
+[32m+[m[32m// Words from input.txt bounce around and collide.[m
+[32m+[m[32m// Edit input.txt, then press R to reload it.[m
+ [m
+[31m-DotManager dots; [m
+[32m+[m[32mfinal String INPUT_FILE = "input.txt";   // text file beside this sketch[m
+[32m+[m[32mfinal float  TEXT_SIZE  = 20;[m
+ [m
+[31m-void setup(){[m
+[31m-  size(500,500);[m
+[31m-  dots = new DotManager();[m
+[32m+[m[32mWordDotManager dots;[m
+[32m+[m
+[32m+[m[32mvoid setup() {[m
+[32m+[m[32m  size(500, 500);[m
+[32m+[m[32m  textSize(TEXT_SIZE);[m
+[32m+[m[32m  loadWords();[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mvoid loadWords() {[m
+[32m+[m[32m  String[] lines = loadStrings(INPUT_FILE);[m
+[32m+[m[32m  if (lines == null || lines.length == 0) {[m
+[32m+[m[32m    lines = new String[] { "Add words to input.txt" };[m
+[32m+[m[32m  }[m
+[32m+[m[32m  dots = new WordDotManager(lines);[m
+ }[m
+ [m
+[31m-void draw(){[m
+[32m+[m[32mvoid draw() {[m
+   background(0);[m
+   dots.update();[m
+[31m-  dots.render(); [m
+[32m+[m[32m  dots.render();[m
+ }[m
+ [m
+[31m-void mousePressed(){        [m
+[31m-  dots.mousePressedEvent();[m
+[32m+[m[32mvoid keyPressed() {[m
+[32m+[m[32m  if (key == 'r' || key == 'R') {[m
+[32m+[m[32m    loadWords();[m
+[32m+[m[32m  }[m
+ }[m
+[1mdiff --git a/WordDot.pde b/WordDot.pde[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c892e12[m
+[1m--- /dev/null[m
+[1m+++ b/WordDot.pde[m
+[36m@@ -0,0 +1,69 @@[m
+[32m+[m[32mclass WordDot {[m
+[32m+[m
+[32m+[m[32m  String word;[m
+[32m+[m[32m  color pinkish;      // a dot has a colour[m
+[32m+[m[32m  float xPos;         // a dot has an x-position[m
+[32m+[m[32m  float yPos;         // a dot has an y-position[m
+[32m+[m[32m  float halfW;[m
+[32m+[m[32m  float halfH;            // instead of a radius;/ width and height[m
+[32m+[m[32m  float xSpeed;           // the dot moves with some speed in x direction[m
+[32m+[m[32m  float ySpeed;           // the dot moves with some speed in y direction[m
+[32m+[m
+[32m+[m[32m  //constructor: gives values to the variables[m
+[32m+[m[32m  WordDot(String word) {[m
+[32m+[m[32m    this.word = word;[m
+[32m+[m[32m    //random pinkish colour[m
+[32m+[m[32m    pinkish = color(int(random(180, 255)), int(random(0, 150)), int(random(100, 200)));  //pinkish[m
+[32m+[m
+[32m+[m[32m    //random width and height[m
+[32m+[m[32m    textSize(TEXT_SIZE);[m
+[32m+[m[32m    halfW = textWidth(word) / 2;[m
+[32m+[m[32m    halfH = (textAscent() + textDescent()) / 2;[m
+[32m+[m
+[32m+[m[32m    //random pos[m
+[32m+[m[32m    xPos = int(random(halfW, width - halfW));[m
+[32m+[m[32m    yPos = int(random(halfH, height - halfH));[m
+[32m+[m
+[32m+[m[32m    // random speed[m
+[32m+[m[32m    xSpeed = int(random(-4, 4));               // speed in x-direction[m
+[32m+[m[32m    ySpeed = int(random(-4, 4));               // speed in y-direction[m
+[32m+[m
+[32m+[m[32m    // avoid a zero or nearly zero speed[m
+[32m+[m[32m    if (abs(xSpeed) < 1) xSpeed = (random(1) < 0.5) ? -1 : 1;[m
+[32m+[m[32m    if (abs(ySpeed) < 1) ySpeed = (random(1) < 0.5) ? -1 : 1;[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  void render() {[m
+[32m+[m[32m    //noStroke();[m
+[32m+[m[32m    fill(pinkish);[m
+[32m+[m[32m    text(word, xPos, yPos);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  void update() {[m
+[32m+[m[32m    xPos = xPos + xSpeed;[m
+[32m+[m[32m    yPos = yPos + ySpeed;[m
+[32m+[m[32m    // bounce on the walls. The position is also clamped, so a word can never[m
+[32m+[m[32m    // end up (partly) outside the canvas or stuck in a wall.[m
+[32m+[m[32m    if (xPos < halfW) {[m
+[32m+[m[32m      xPos = halfW;[m
+[32m+[m[32m      xSpeed = -xSpeed;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    if (xPos > width - halfW) {[m
+[32m+[m[32m      xPos = width - ha
