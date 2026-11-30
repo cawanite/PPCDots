@@ -6,6 +6,7 @@
 
 final String INPUT_FILE = "input.txt";   // text file beside this sketch
 final float  TEXT_SIZE  = 20;
+boolean wordMode = true;
 
 WordDotManager dots;
 
@@ -32,5 +33,16 @@ void draw() {
 void keyPressed() {
   if (key == 'r' || key == 'R') {
     loadWords();
+  }
+}
+
+void mousePressed() {
+  if (mouseButton == LEFT) {
+    if (wordMode == true){
+      wordMode = false;
+    }
+    else {
+      wordMode = true;
+    }
   }
 }
